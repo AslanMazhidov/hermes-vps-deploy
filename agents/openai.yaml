@@ -1,0 +1,7 @@
+interface:
+  display_name: "Hermes VPS Deploy"
+  short_description: "Order a VPS, then install or repair Hermes, its gateway and desktop bridge"
+  default_prompt: "Use $hermes-vps-deploy to order a server and configure or repair Hermes Agent on a VPS. If the user has no server yet, first walk them through creating one on TimeWeb using guides/timeweb-provisioning.md, then ask only for server IP and server password. Pick one narrow mode before acting: TimeWeb provisioning, full bootstrap, Telegram-only, browser/web-only, desktop-to-server bridge, OpenAI Codex OAuth, or single-symptom repair. Start support with quick_triage.sh, map verdicts through guides/symptom-map.md, prefer host/no-Docker execution unless Docker is explicitly requested, keep the dashboard and API behind SSH tunnels, use the bundled scripts such as provision_hostmode.sh, check_telegram.sh, check_browser_web.sh and open_tunnel.sh, and verify only the selected scope."
+
+policy:
+  allow_implicit_invocation: true

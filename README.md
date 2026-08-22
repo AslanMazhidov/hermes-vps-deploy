@@ -73,6 +73,7 @@ SSH-пользователя, ключ, ОС, Docker, firewall, панель и 
 | `open_tunnel.sh` | локальный SSH-туннель к серверу | Только локальный туннель |
 | `fetch_topic_ids.py` | собрать `chat_id/thread_id` Telegram | Нет |
 | `apply_role_files.py` | записать `SOUL.md` профилей | Да, кроме `--dry-run` |
+| `check_owner_profile.sh` | проверить память владельца (`USER.md`, `MEMORY.md`) | Нет |
 | `check_kanban.sh` | проверить Kanban-диспетчер | Да, создаёт smoke-задачу |
 | `snapshot_config.sh` | бэкап конфигов | Да, пишет бэкап |
 
@@ -121,6 +122,7 @@ bin/open_tunnel.sh --host HOST
 - `timeweb-provisioning.md` — заказ сервера на TimeWeb.
 - `playbook.md` — рецепты и фазы установки.
 - `intake.md` — что спрашивать у пользователя.
+- `owner-profile.md` — встроенная память Hermes и промпт-интервью для профиля владельца.
 - `symptom-map.md` — симптом → причина → проверка → фикс.
 - `codex-login.md` — device auth OpenAI Codex.
 - `laptop-link.md` — локальный десктоп к серверному Hermes.

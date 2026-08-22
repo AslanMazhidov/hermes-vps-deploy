@@ -58,6 +58,19 @@ for profile in default planner coder editor monitor; do
   fi
 done
 
+banner "owner profile"
+for entry in "USER.md:$HERMES_HOME_DIR/memories/USER.md:1375" "MEMORY.md:$HERMES_HOME_DIR/memories/MEMORY.md:2200"; do
+  label="${entry%%:*}"
+  rest="${entry#*:}"
+  owner_path="${rest%:*}"
+  owner_limit="${rest##*:}"
+  if [ -f "$owner_path" ]; then
+    printf '%s: present (%s/%s chars)\n' "$label" "$(wc -m < "$owner_path" | tr -d ' ')" "$owner_limit"
+  else
+    printf '%s: missing\n' "$label"
+  fi
+done
+
 banner "kanban"
 show "$HERMES_BIN" kanban boards list
 show "$HERMES_BIN" kanban stats

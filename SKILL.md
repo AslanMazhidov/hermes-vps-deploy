@@ -1,6 +1,6 @@
 ---
 name: hermes-vps-deploy
-description: Развернуть, починить и обслуживать Hermes Agent на облачном сервере. Используй при заказе VPS на TimeWeb под Hermes, установке с нуля, выносе Hermes из-под root, настройке host/no-Docker или опционального Docker-режима, Telegram/Discord шлюза, systemd-юнита, профилей и маршрутизации топиков, Kanban-диспетчера и веб-панели, связки локального Hermes с сервером, SOUL.md ролей, AGENTS.md, SSH-туннелей и финальной проверки.
+description: Развернуть, починить и обслуживать Hermes Agent на облачном сервере. Используй при заказе VPS на TimeWeb под Hermes, установке с нуля, выносе Hermes из-под root, настройке host/no-Docker или опционального Docker-режима, Telegram/Discord шлюза, systemd-юнита, профилей и маршрутизации топиков, SOUL.md ролей и профиля владельца, Kanban-диспетчера и веб-панели, связки локального Hermes с сервером, AGENTS.md, SSH-туннелей и финальной проверки.
 ---
 
 # Hermes VPS Deploy
@@ -48,6 +48,7 @@ description: Развернуть, починить и обслуживать He
 3. **Ограничить исполнение.** По умолчанию host/no-Docker backend: cwd в workspace, пустой env passthrough, включённые approvals, запрет опасных действий в cron. Docker — только по явной просьбе.
 4. **Связь.** Шлюз включать только для разрешённых пользователей. Для групп и топиков Telegram маршрутизацию проверять командами `/profile` и `/status` в каждом топике.
 5. **Профили.** Создать `planner`, `coder`, `editor`, `monitor`, записать короткие `SOUL.md`, `default` оставить оркестратором.
+5b. **Профиль владельца.** Выдать пользователю промпт-интервью, чтобы Hermes наполнил свою встроенную память (`memories/USER.md`, `memories/MEMORY.md`) и разложить её по ролевым профилям. Личное не спрашивать самому, содержимое памяти не читать. Шаг необязательный.
 6. **Kanban.** Инициализировать доску, убедиться, что встроенный диспетчер включён, прогнать реальную задачу на не-`default` профиль.
 7. **Панель.** Слушать только `127.0.0.1`, доступ — через SSH-туннель. `--host 0.0.0.0 --insecure` — только если пользователь явно принимает риск.
 8. **Проверка и отчёт.** `hermes config check`, `hermes doctor`, `hermes gateway status`, `hermes kanban stats` и smoke-задача. Оставшиеся предупреждения назвать вслух.
@@ -74,6 +75,7 @@ description: Развернуть, починить и обслуживать He
 - `health_report.sh` — подробная проверка Hermes, шлюза, профилей, Kanban и панели.
 - `provision_hostmode.sh` — идемпотентная установка Hermes без Docker на чистый VPS; требует `--yes`.
 - `apply_role_files.py` — пишет ролевые `SOUL.md` с бэкапами по timestamp; поддерживает `--dry-run`.
+- `check_owner_profile.sh` — проверяет память владельца: флаги подсистемы, `memories/USER.md` и `memories/MEMORY.md` против лимитов, копии в ролевых профилях; печатает только размеры, не содержимое.
 - `launch_dashboard.sh` — запускает панель только на loopback; первая сборка веб-интерфейса требует `--yes-build`.
 - `rebuild_unit.sh` — пересобирает `hermes-gateway.service` в окружении пользователя Hermes; требует `--yes` и root/sudo.
 - `fetch_topic_ids.py` — берёт токен бота из `.env`, дёргает Telegram `getUpdates` и печатает `chat_id/thread_id`, не показывая токен.
@@ -92,6 +94,7 @@ ssh root@HOST 'bash -s -- --yes' < bin/provision_hostmode.sh
 ssh root@HOST 'bash -s' < bin/check_telegram.sh
 ssh hermes@HOST 'bash -s' < bin/check_browser_web.sh
 ssh hermes@HOST 'python3 - --dry-run' < bin/apply_role_files.py
+ssh hermes@HOST 'bash -s' < bin/check_owner_profile.sh
 ssh hermes@HOST 'bash -s -- --yes-build' < bin/launch_dashboard.sh
 ssh hermes@HOST 'python3 -' < bin/fetch_topic_ids.py
 ssh hermes@HOST 'bash -s -- --assignee planner' < bin/check_kanban.sh
@@ -105,6 +108,7 @@ bin/open_tunnel.sh --host HOST
 - Фрагменты конфига: host/no-Docker терминал, approvals, шлюз, опциональный Docker, панель — `guides/config-recipes.md`.
 - Группа Telegram, топики, права бота, сбор `chat_id/thread_id` — `guides/telegram-rooms.md`.
 - Ролевые файлы профилей и workspace `AGENTS.md` — `guides/role-files.md`.
+- Встроенная память Hermes и промпт-интервью для профиля владельца — `guides/owner-profile.md`.
 - Kanban и панель — `guides/board-and-ui.md`.
 - Локальный Hermes к серверному — `guides/laptop-link.md`.
 - Что спрашивать у пользователя — `guides/intake.md`; по умолчанию только IP сервера и пароль.
@@ -122,6 +126,7 @@ bin/open_tunnel.sh --host HOST
 - Терминальный backend: host/no-Docker, пока пользователь явно не выбрал Docker.
 - Окружение: никакого широкого env passthrough, секреты живут только в `.env`.
 - Секреты: `~/.hermes/.env`, `chmod 600`, в чат и логи не попадают.
+- Личные данные владельца: память (`memories/USER.md`, `memories/MEMORY.md`) наполняет сам Hermes своим инструментом `memory`, ты проверяешь только заполнение. Руками эти файлы не правь — сломается формат и Hermes перестанет в них писать.
 - Пользователи шлюза: список разрешённых ID; `GATEWAY_ALLOW_ALL_USERS=true` — только как временная отладка.
 - root/sudo: только для systemd, создания пользователя, firewall и пакетов ОС.
 - Мост на десктоп: SSH-туннель к remote localhost. Ради удобства панель и API на `0.0.0.0` не вешать.
